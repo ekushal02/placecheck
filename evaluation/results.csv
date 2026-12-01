@@ -1,0 +1,41 @@
+id,split,cup,fork,spoon,visible,pred_cup,pred_fork,pred_spoon,expected,predicted,exact,seconds,action
+108253,dev,1,1,1,1,1,0,0,Ready,Review,False,0.0414,Retake a clear overhead photo of the entire setting.
+156076,dev,1,1,1,1,1,0,0,Ready,Review,False,0.0636,Retake a clear overhead photo of the entire setting.
+224807,dev,5,0,6,1,0,0,0,Adjust,Review,False,0.0474,Retake a clear overhead photo of the entire setting.
+75393,dev,0,4,0,1,0,0,0,Adjust,Review,False,0.0378,Retake a clear overhead photo of the entire setting.
+435081,dev,2,4,4,1,0,0,0,Adjust,Review,False,0.0679,Retake a clear overhead photo of the entire setting.
+104669,dev,0,1,0,1,0,0,0,Adjust,Review,False,0.0336,Retake a clear overhead photo of the entire setting.
+480122,dev,0,0,1,1,0,0,0,Adjust,Review,False,0.0435,Retake a clear overhead photo of the entire setting.
+417608,dev,0,0,1,1,0,0,0,Adjust,Review,False,0.0307,Retake a clear overhead photo of the entire setting.
+226903,dev,0,0,1,1,0,0,0,Adjust,Review,False,0.0336,Retake a clear overhead photo of the entire setting.
+463527,dev,1,1,0,1,1,0,0,Adjust,Adjust,False,0.0325,Check for one missing fork. Check for one missing spoon.
+110999,test,1,1,1,1,0,0,0,Ready,Review,False,0.041,Retake a clear overhead photo of the entire setting.
+253452,test,1,1,1,1,1,0,0,Ready,Review,False,0.0299,Retake a clear overhead photo of the entire setting.
+3845,test,1,1,1,1,1,0,0,Ready,Adjust,False,0.0348,Check for one missing fork. Check for one missing spoon.
+260105,test,1,1,1,1,1,1,0,Ready,Review,False,0.0322,Retake a clear overhead photo of the entire setting.
+417285,test,1,1,1,1,1,0,0,Ready,Adjust,False,0.0395,Check for one missing fork. Check for one missing spoon.
+85157,test,6,1,0,1,1,0,0,Adjust,Review,False,0.0343,Retake a clear overhead photo of the entire setting.
+18380,test,12,3,3,1,4,0,0,Adjust,Review,False,0.0323,Retake a clear overhead photo of the entire setting.
+345361,test,4,0,1,1,1,0,0,Adjust,Adjust,False,0.0333,Check for one missing fork. Check for one missing spoon.
+173371,test,1,3,0,1,0,4,0,Adjust,Review,False,0.0504,Retake a clear overhead photo of the entire setting.
+346703,test,2,0,4,1,1,0,0,Adjust,Adjust,False,0.0877,Check for one missing fork. Check for one missing spoon.
+142620,test,3,0,2,1,2,0,0,Adjust,Review,False,0.0355,Retake a clear overhead photo of the entire setting.
+242946,test,8,0,1,1,2,0,0,Adjust,Review,False,0.0316,Retake a clear overhead photo of the entire setting.
+578871,test,0,0,2,1,0,0,1,Adjust,Review,False,0.0317,Retake a clear overhead photo of the entire setting.
+347335,test,2,1,0,1,1,1,0,Adjust,Review,False,0.0309,Retake a clear overhead photo of the entire setting.
+88040,test,2,2,2,1,2,0,1,Adjust,Review,False,0.0439,Retake a clear overhead photo of the entire setting.
+550471,test,0,1,0,1,0,0,0,Adjust,Review,False,0.0299,Retake a clear overhead photo of the entire setting.
+425361,test,0,1,0,1,1,0,0,Adjust,Adjust,False,0.0538,Check for one missing fork. Check for one missing spoon.
+265518,test,1,1,0,1,1,1,0,Adjust,Adjust,True,0.0452,Check for one missing spoon.
+153632,test,0,1,0,1,0,0,0,Adjust,Review,False,0.0376,Retake a clear overhead photo of the entire setting.
+172571,test,1,1,0,1,1,0,0,Adjust,Adjust,False,0.0418,Check for one missing fork. Check for one missing spoon.
+458992,test,0,1,0,1,0,0,0,Adjust,Review,False,0.0444,Retake a clear overhead photo of the entire setting.
+186980,test,0,0,1,1,0,0,0,Adjust,Review,False,0.0356,Retake a clear overhead photo of the entire setting.
+191580,test,0,1,0,1,1,0,0,Adjust,Review,False,0.0358,Retake a clear overhead photo of the entire setting.
+527784,test,0,1,0,1,0,0,0,Adjust,Review,False,0.0402,Retake a clear overhead photo of the entire setting.
+336356,test,0,1,0,1,0,1,0,Adjust,Adjust,True,0.0322,Check for one missing cup. Check for one missing spoon.
+530061,test,0,0,1,1,0,0,0,Adjust,Review,False,0.0373,Retake a clear overhead photo of the entire setting.
+310200,test,0,0,1,1,0,0,0,Adjust,Review,False,0.0373,Retake a clear overhead photo of the entire setting.
+551660,test,1,0,1,1,1,0,0,Adjust,Review,False,0.0555,Retake a clear overhead photo of the entire setting.
+47801,test,0,0,1,1,0,0,0,Adjust,Review,False,0.0422,Retake a clear overhead photo of the entire setting.
+313034,test,1,1,0,1,0,0,0,Adjust,Review,False,0.0358,Retake a clear overhead photo of the entire setting.

@@ -37,3 +37,6 @@ After each verified milestone, review git status and git diff, stage the relevan
 
 ## Resume work
 Starting checkpoint: proposal, starter backend, frontend and rule tests prepared. The first field task is to collect the 10 development photos, set up the environment and run one photo end to end. GitHub publication, real-image inference, held-out metrics, video and course submission need confirmation. At the end of each session record the date, last verified commit, checks run and next unfinished action here. In a future chat ask to open the PlaceCheck Master Manual and resume from the last verified checkpoint.
+
+## Final implementation checkpoint — December 1, 2026
+The README supersedes the earlier planning checklist for project status. The package now includes the backend, frontend, four passing tests, a 40-image COCO benchmark, per-image results and a captioned walkthrough. The original phone-photo evaluation was replaced by the whole-image COCO benchmark. See evaluation/RESULTS.md for measured outcomes. GitHub publication and course submission are separate from this package.

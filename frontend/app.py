@@ -1,4 +1,4 @@
-from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageOps
 import streamlit as st
 from ultralytics import YOLO
 
@@ -18,7 +18,7 @@ if upload is None:
     st.stop()
 try:
     photo = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
-except (OSError, UnidentifiedImageError, Image.DecompressionBombError):
+except (OSError, ValueError, ImportError, Image.DecompressionBombError):
     st.error("This image could not be opened. Try another JPG or PNG.")
     st.stop()
 visible = st.checkbox("I can see the entire setting clearly.", key=upload.file_id)
