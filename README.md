@@ -21,3 +21,21 @@ For the rest of the checkpoints, data collection protocol and final video sequen
 
 ## Current evidence
 Decision logic tested using sample detection records. Real-photo checks, performance measurements and the final recording are pending. A missed detection can make an item look absent. Inspect the photo before changing the setting.
+
+## Demo results
+
+PlaceCheck checks a setting for one cup, one fork and one spoon.
+These examples use generated images during development.
+
+### Missing spoon
+PlaceCheck detected one cup, one fork and zero spoons. It returned
+**Adjust** and instructed the user to check for one missing spoon.
+
+![PlaceCheck correctly flags a missing spoon](docs/screenshots/missing-spoon.png)
+
+### Known limitation
+In this complete setting, the detector also labeled the spoon as a
+fork. PlaceCheck counted two forks and incorrectly recommended
+removing one. Evaluation on held-out phone photos is pending.
+
+![PlaceCheck counts an extra fork in a complete setting](docs/screenshots/extra-fork-error.png)
