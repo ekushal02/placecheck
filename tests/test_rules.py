@@ -26,3 +26,14 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(status, "Adjust")
         self.assertEqual(counts, {"cup": 2, "fork": 1, "spoon": 0})
         self.assertEqual(len(actions), 2)
+
+    def test_review_explains_uncounted_candidate(self):
+        status, messages, counts = assess([item("cup", 0.56), item("fork")], True)
+        self.assertEqual(status, "Review")
+        self.assertIn("cup (56%)", " ".join(messages))
+        self.assertEqual(counts["cup"], 0)
+
+    def test_review_explains_empty_and_incomplete_view(self):
+        _, messages, _ = assess([], False)
+        self.assertTrue(any("visible" in message for message in messages))
+        self.assertTrue(any("No checklist item" in message for message in messages))

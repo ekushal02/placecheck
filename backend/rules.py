@@ -14,17 +14,24 @@ class Detection:
 
 def assess(detections, complete_view):
     counts = dict.fromkeys(TARGETS, 0)
-    uncertain = False
+    uncertain = []
     for detection in detections:
         if detection.label not in counts:
             continue
         if detection.confidence >= ACCEPTED:
             counts[detection.label] += 1
         elif detection.confidence >= POSSIBLE:
-            uncertain = True
+            uncertain.append(f"{detection.label} ({detection.confidence:.0%})")
 
-    if not complete_view or uncertain or not any(counts.values()):
-        return "Review", ["Retake a clear overhead photo of the entire setting."], counts
+    reasons = []
+    if not complete_view:
+        reasons.append("The entire setting was not confirmed visible.")
+    if uncertain:
+        reasons.append("Possible items below the counting threshold: " + ", ".join(uncertain) + ".")
+    elif not any(counts.values()):
+        reasons.append("No checklist item was confidently detected.")
+    if reasons:
+        return "Review", reasons + ["Retake a clear overhead photo of the entire setting."], counts
 
     actions = []
     for label, count in counts.items():

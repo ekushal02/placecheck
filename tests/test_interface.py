@@ -20,3 +20,12 @@ class InterfaceTests(unittest.TestCase):
         app = AppTest.from_file(str(Path("frontend/app.py").resolve()), default_timeout=60).run()
         app.file_uploader[0].set_value(("invalid.jpg", b"invalid", "image/jpeg")).run()
         self.assertIn("could not be opened", app.error[0].value)
+
+    def test_example_clears_old_result_when_visibility_changes(self):
+        app = AppTest.from_file(str(Path("frontend/app.py").resolve()), default_timeout=60).run()
+        app.radio[0].set_value("Try an example").run()
+        app.button[0].click().run()
+        self.assertEqual(app.subheader[0].value, "Review")
+        app.checkbox[0].check().run()
+        self.assertFalse(app.subheader)
+        self.assertFalse(app.exception)
