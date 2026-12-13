@@ -29,3 +29,20 @@ class InterfaceTests(unittest.TestCase):
         app.checkbox[0].check().run()
         self.assertFalse(app.subheader)
         self.assertFalse(app.exception)
+
+    def test_extended_photo_checklist(self):
+        from unittest.mock import patch
+        from backend.rules import Detection
+        items = [Detection("bottle", .91, (10,10,80,100)), Detection("cup", .51, (140,10,210,100)),
+                 Detection("fork", .94, (260,10,280,100))]
+        app = AppTest.from_file(str(Path("frontend/app.py").resolve()), default_timeout=60).run()
+        app.radio[0].set_value("Try an example").run()
+        app.multiselect[0].set_value(["bottle","fork"]).run()
+        app.number_input[0].set_value(2).run()
+        app.checkbox[0].check().run()
+        with patch("backend.tableware.tableware", return_value=items):
+            app.button[0].click().run()
+        self.assertTrue(any(">Adjust<" in m.value for m in app.markdown))
+        next(x for x in app.selectbox if "cup" in x.label).set_value("bottle").run()
+        self.assertTrue(any(">Ready<" in m.value for m in app.markdown))
+        self.assertFalse(app.exception)

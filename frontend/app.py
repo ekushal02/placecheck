@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 import streamlit as st
 from ultralytics import YOLO
 
-from backend.detector import detect
-from backend.rules import ACCEPTED, assess
+from backend.tableware import ITEMS, tableware
+from backend.rules import ACCEPTED, TARGETS
 from backend.station import hardware_name
 from backend.monitor import Monitor
 from frontend.monitor_ui import render
@@ -35,8 +35,40 @@ def conflicting_labels(boxes):
 
 
 @st.cache_resource
-def load_model():
-    return YOLO("yolov8n.pt")
+def load_model(weights):
+    return YOLO(weights)
+
+
+def summarize(boxes, choices, targets, visible, supported):
+    counts = dict.fromkeys(ITEMS, 0)
+    pending = dict.fromkeys(ITEMS, 0)
+    for box, choice in zip(boxes, choices):
+        if choice == "Ignore":
+            continue
+        if choice in ITEMS:
+            counts[choice] += 1
+        elif box.confidence >= ACCEPTED:
+            counts[box.label] += 1
+        else:
+            pending[box.label] += 1
+    review, actions = [], []
+    if not visible:
+        review.append("Confirm the full setting is visible or retake the photo.")
+    if not any(counts.values()):
+        review.append("No items confirmed. Check the image and the labels.")
+    for name, goal in targets.items():
+        diff = goal - counts[name]
+        if name not in supported:
+            review.append(f"{name.title()} detection is unavailable with these settings.")
+        elif pending[name]:
+            review.append(f"Verify {name} in the photo before adjusting the setting.")
+        elif diff:
+            actions.append(f"{name.title()} · Check for {abs(diff)} {'missing' if diff > 0 else 'extra'}.")
+    if review:
+        return "Review", review, counts, pending
+    if actions:
+        return "Adjust", actions, counts, pending
+    return "Ready", ["The setting matches your checklist."], counts, pending
 
 
 st.set_page_config(page_title="PlaceCheck | Inspection desk", layout="wide", initial_sidebar_state="expanded")
@@ -47,7 +79,18 @@ st.markdown("""
 .stApp,.stApp p,.stApp label,.stApp button,.stApp input,.stApp h1,.stApp h2,.stApp h3,.pc-brand,.pc-item{font-family: "Source Sans Pro","Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .block-container{max-width:1230px;padding:3.4rem clamp(1.2rem,3.5vw,3.5rem) 3rem}
 [data-testid="stHeader"]{background:transparent}
-[data-testid="stSidebar"]{background:white;color:var(--ink);border-right:1px solid var(--line)}
+[data-testid="stSidebar"]{
+  --ink:#143d32;
+  background:radial-gradient(ellipse at 0% 0%,#eff6dc 0%,transparent 48%),
+             linear-gradient(155deg,#d8efdf 0%,#c6e5d5 58%,#a2cbb9 100%);
+  color:var(--ink);border-right:1px solid #a6c8b9;
+}
+[data-testid="stSidebar"] .pc-mark{background:linear-gradient(145deg,#238566,#0c5444);box-shadow:0 3px 8px #14473524}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#3c6256}
+[data-testid="stSidebar"] [data-baseweb="select"]>div{background:#f7fcf9;color:#143d32;border-color:#9cbfae;border-radius:10px}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#ffffff60}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)>div:first-child{background:#10664d!important;border-color:#10664d!important}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p{color:#104d3c;font-weight:600}
 [data-testid="stSidebarUserContent"]{padding-top:1.25rem}
 .pc-brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-.7px;margin-bottom:10px;color:var(--ink)}
 .pc-mark{display:grid;place-items:center;background:#235dba;color:white;width:33px;height:33px;border-radius:9px;font-size:22px}
@@ -65,7 +108,7 @@ st.markdown("""
 [data-testid="stBaseButton-primary"]{background:#235dba!important;color:white!important;border-color:#235dba!important}
 [data-testid="stSidebar"] [role="radiogroup"]{gap:3px}
 [data-testid="stSidebar"] [role="radiogroup"] label{border-radius:6px;padding:6px 8px;margin:0}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#eaf1fc}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#f4fcf7;box-shadow:inset 0 0 0 1px #8ebda8}
 </style>
 """, unsafe_allow_html=True)
 st.sidebar.markdown('<div class="pc-brand"><span class="pc-mark" aria-hidden="true">✓</span>PlaceCheck</div>', unsafe_allow_html=True)
@@ -86,12 +129,18 @@ if mode == "Live table monitor":
     st.stop()
 if monitor.active():
     st.sidebar.info("Live monitoring is running. Stop it in Live table monitor to use the USB camera here.")
-st.sidebar.caption("One cup, one fork, one spoon")
+weights = os.getenv("PLACECHECK_MODEL", "yolov8n.pt")
+st.sidebar.caption("Scan all tableware · Choose what is required")
+required = st.sidebar.multiselect("Required items", ITEMS, default=list(TARGETS))
+with st.sidebar.expander("Expected quantities & plates"):
+    targets = {name: st.number_input(name.title(), 1, 99, 1, key="qty_"+name) for name in required}
+    plates = st.toggle("Estimate plates from round rims", True)
+    st.caption("All supported items are shown. Only required items affect the checklist.")
 st.markdown('<h1 class="pc-title">Station inspection</h1>', unsafe_allow_html=True)
 sources = ["Upload photo", "Browser camera", "Try an example"]
 camera_index = os.getenv("PLACECHECK_CAMERA_INDEX")
 if camera_index is not None and not monitor.active():
-    sources.insert(0, "Station USB camera")
+    sources.append("Station USB camera")
 source = st.sidebar.radio("Choose your photo source", sources, horizontal=False,
                   help="Station USB camera uses the camera plugged into the server. Browser camera uses this device.")
 photo = None
@@ -170,19 +219,24 @@ if photo is None:
 
 preview_slot = st.empty()
 visible = st.sidebar.checkbox("I can see the entire setting clearly.", key=photo_id, help="Leave unchecked if an item may be outside the frame.")
-key = (source, photo_id, visible)
+key = (source, photo_id, visible, weights, plates)
 if st.session_state.get("inspection", {}).get("key") != key:
     st.session_state.pop("inspection", None)
+if not required:
+    st.sidebar.info("Choose at least one required item.")
+    st.stop()
 if st.sidebar.button("Check this setting", type="primary"):
     try:
         with st.spinner("Checking the photo…"):
-            model = load_model()
+            model = load_model(weights)
             start = perf_counter()
-            boxes = detect(model, photo)
+            boxes = tableware(model, photo, plates)
             elapsed = perf_counter() - start
-            status, actions, counts = assess(boxes, visible)
-            st.session_state.inspection = dict(key=key, boxes=boxes, status=status, actions=actions,
-                                                counts=counts, seconds=elapsed, device=str(model.predictor.device))
+            labels = set(model.names.values())
+            estimated = plates and "plate" not in labels
+            st.session_state.inspection = dict(key=key, boxes=boxes, token=uuid.uuid4().hex,
+                supported=labels | ({"plate"} if estimated else set()), estimated=estimated,
+                seconds=elapsed, device=str(model.predictor.device))
     except Exception as exc:
         st.session_state.pop("inspection", None)
         st.error(f"Inspection failed. Check the model installation and retry. {exc}")
@@ -190,43 +244,70 @@ result = st.session_state.get("inspection")
 if not result:
     preview_slot.image(photo, caption="Check that the full setting fits in the frame.", width=460)
     st.stop()
-status = result["status"]
-actions = result["actions"]
+summary_slot = st.empty()
+def score(box):
+    return "rim estimate" if box.label == "plate" and result["estimated"] else f"{box.confidence:.0%}"
+
+
+choices = []
+if result["boxes"]:
+    with st.expander("Verify or correct labels"):
+        st.caption("Choose an item to confirm it manually, or Ignore to discard a box. Original predictions stay in Inspection details.")
+        for i, box in enumerate(result["boxes"], 1):
+            choices.append(st.selectbox(f"#{i} · {box.label} · {score(box)}", ["Model", *ITEMS, "Ignore"],
+                                        key=f"{result['token']}-{i}"))
+status, actions, counts, pending = summarize(result["boxes"], choices, targets, visible, result["supported"])
+if any(c != "Model" for c in choices):
+    actions.append("Includes manual edits. See Inspection details for original predictions.")
 headline = actions[0]
 rest = "".join(f"<p>{escape(action)}</p>" for action in actions[1:])
-st.markdown(f'<section class="pc-result {status.lower()}"><span class="pc-state">{status}</span>'
+summary_slot.markdown(f'<section class="pc-result {status.lower()}"><span class="pc-state">{status}</span>'
             f'<h2>{escape(headline)}</h2>{rest}</section>', unsafe_allow_html=True)
 cards = []
-for name, count in result["counts"].items():
-    if status == "Review":
-        detail = "Verify in photo"
-    elif count == 1:
-        detail = "On target"
-    elif count == 0:
-        detail = "Check missing item"
-    else:
-        detail = f"Check {count - 1} extra"
-    cards.append(f'<div class="pc-item"><strong>{name.title()}</strong><b>{count} <em>/ 1</em></b>'
+for name, goal in targets.items():
+    count = counts[name]
+    detail = ("Unavailable" if name not in result["supported"] else
+              f"Verify {pending[name]} uncertain" if pending[name] else
+              "On target" if count == goal else
+              f"{goal-count} short" if count < goal else f"{count-goal} extra")
+    cards.append(f'<div class="pc-item"><strong>{name.title()}</strong><b>{count} <em>/ {goal}</em></b>'
                  f'<small>{detail}</small></div>')
 preview, panel = st.columns([1.6, 1], gap="medium")
 with panel:
     if result:
         st.subheader("Item checklist")
         st.markdown('<div class="pc-list">' + "".join(cards) + "</div>", unsafe_allow_html=True)
-        matched = sum(count == 1 for count in result["counts"].values())
-        st.caption(f"{matched} of 3 item types match the expected count.")
+        matched = sum(counts[k] == v and not pending[k] for k,v in targets.items())
+        st.caption(f"{matched} of {len(targets)} required item types match.")
+        extras = []
+        for k in ITEMS:
+            if k in targets:
+                continue
+            value = str(counts[k]) if k in result["supported"] else "Off"
+            if pending[k]:
+                value += f" · {pending[k]} uncertain"
+            extras.append(f'<div class="pc-item"><strong>{k.title()}</strong><b>{value}</b></div>')
+        if extras:
+            st.subheader("Other tableware")
+            st.markdown('<div class="pc-list">' + "".join(extras) + "</div>", unsafe_allow_html=True)
+            st.caption("Optional items do not need to match a target.")
+        if result["estimated"]:
+            st.caption("Plate counts are round-rim estimates. Check for bowls or other circles.")
         for left, right in conflicting_labels(result["boxes"]):
             st.warning(f"The {left} and {right} labels overlap in the photo. Check whether both boxes point to the same object before moving an item.")
         with st.expander("Inspection details"):
-            st.table([{"Item": k.title(), "Expected": 1, "Detected": v} for k,v in result["counts"].items()])
+            st.table([{"Item": k.title(), "Expected": str(targets.get(k, "—")), "Counted": v, "Uncertain": pending[k]} for k,v in counts.items()])
             st.write(f"Computer: {hardware_name()}")
             st.write(f"Inference device: {result['device']} · Detection time: {result['seconds']:.3f} s")
             if result["boxes"]:
-                st.dataframe([{"Item": b.label, "Confidence": f"{b.confidence:.1%}",
-                               "Counted": b.confidence >= ACCEPTED} for b in result["boxes"]], hide_index=True)
+                st.dataframe([{"Box": i, "Original": b.label, "Confidence": score(b),
+                               "Decision": c if c != "Model" else ("Count" if b.confidence >= ACCEPTED else "Uncertain")}
+                              for i,(b,c) in enumerate(zip(result["boxes"],choices),1)], hide_index=True)
             buffer = io.StringIO()
-            row = dict(status=status, **result["counts"], complete_view=visible, device=result["device"],
-                       seconds=round(result["seconds"],4), action=" ".join(result["actions"]))
+            row = dict(status=status, **counts, targets=str(targets), uncertain=str(pending),
+                       edits=str([(i,b.label,c) for i,(b,c) in enumerate(zip(result["boxes"],choices),1) if c!="Model"]),
+                       plate_estimate=result["estimated"], complete_view=visible, device=result["device"],
+                       seconds=round(result["seconds"],4), action=" ".join(actions))
             writer = csv.DictWriter(buffer, fieldnames=list(row))
             writer.writeheader()
             writer.writerow(row)
@@ -243,9 +324,11 @@ with preview:
             font = ImageFont.truetype("DejaVuSans.ttf", label_size)
         except OSError:
             font = ImageFont.load_default()
-        for box in result["boxes"]:
-            counted = box.confidence >= ACCEPTED
-            draw.rectangle(box.box, outline="green" if counted else "orange", width=4)
-            draw.text(box.box[:2], f"{box.label} {box.confidence:.0%}", fill="white", font=font,
+        for i,(box, choice) in enumerate(zip(result["boxes"], choices),1):
+            manual = choice != "Model"
+            color = "#235dba" if manual else ("green" if box.confidence >= ACCEPTED else "orange")
+            text = choice if manual else f"{box.label} {score(box)}"
+            draw.rectangle(box.box, outline=color, width=4)
+            draw.text(box.box[:2], f"#{i} {text}", fill="white", font=font,
                       stroke_width=2, stroke_fill="black")
-    st.image(photo, caption="Green = counted · Orange = uncertain" if show_boxes else "Original photo")
+    st.image(photo, caption="Green = counted · Orange = uncertain · Blue = manual" if show_boxes else "Original photo")

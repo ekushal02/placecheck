@@ -8,7 +8,7 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 
 ## Two workspaces
 
-**Single inspection** accepts a JPG, PNG, browser camera, Jetson webcam or included example. Capture or upload one image, confirm visibility and check the result. Ready means one cup, fork and spoon were counted. Adjust names a discrepancy. Review takes priority for incomplete views, uncertain detections or no accepted items. Compare the original and annotated image, inspect confidence scores and save the result as CSV.
+**Single inspection** accepts a JPG, PNG, browser camera, Jetson webcam or included example. Capture or upload one image, confirm visibility and check the result. Ready means the required quantities match. The default is one cup, fork and spoon. Adjust names a discrepancy. Review takes priority for incomplete views, uncertain required items, unavailable required classes or no accepted items. Compare the original and annotated image, inspect confidence scores and save the result as CSV.
 
 **Live table monitor** processes a fixed view in the background while the server runs. Give the table a name, choose which items should have a quantity of one, and press **Start monitoring**. The dashboard shows current counts, uncertain items, the latest change, device and processing time. Stop monitoring before moving the camera or changing table names. One server process handles one camera and one active table at a time. Saved history is separated by table and session.
 
@@ -17,7 +17,9 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 | Cup, fork, spoon, knife, bowl, wine glass, bottle | Pretrained YOLOv8n with COCO classes |
 | Plate | Experimental OpenCV rim detection for large, round, overhead plates. The default weights lack a plate class. Bowls and other circles can produce false positives. Toggle the estimate off if unsuitable. |
 
-The original inspection checklist stays fixed. The live checklist is configurable. Live mode accepts an optional local YOLO detection model with matching English class names through `PLACECHECK_MODEL=/path/to/best.pt`. A native plate class takes priority over the rim estimate. No custom weights were trained for this release.
+Single inspection scans every supported class. Optional counts appear under **Other tableware**. For two bottles and one fork, select only bottle and fork under **Required items**, then set bottle to 2 under **Expected quantities & plates**. Confirm visibility and click **Check this setting**. Use **Verify or correct labels** to reclassify or ignore a numbered box. Blue labels indicate manual edits. Inspection details preserve the original predictions. Edits apply to this inspection only and do not train the model or change live history.
+
+Both workspaces accept an optional local YOLO detection model with matching English class names through `PLACECHECK_MODEL=/path/to/best.pt`. A native plate class takes priority over the rim estimate. No custom weights were trained for this release.
 
 ## Run the Jetson demo
 
