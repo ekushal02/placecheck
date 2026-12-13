@@ -2,13 +2,15 @@
 
 Use the course container with host networking and the shared directory mapped from /home/jetson/Desktop/jetson_labs to /home/jetson_labs. Connect the USB webcam before starting Docker.
 
-## Mac terminal in the extracted placecheck folder
+## Mac terminal in the placecheck folder
+
+For a fresh clone, complete the local setup in the README first. Run the copy commands after stopping any previous PlaceCheck session. The theme lives in the tracked `.streamlit` folder.
 Use the current Jetson IP. If needed, open the USB serial port with `screen /dev/cu.usbmodem… 115200`, log in and run `ip -br addr`. The address from the previous demo may have changed.
 
 ```bash
 JETSON_IP=YOUR_CURRENT_IP
 ssh "jetson@$JETSON_IP" 'mkdir -p ~/Desktop/jetson_labs/placecheck/data/coco'
-scp -r backend frontend run_jetson.sh yolov8n.pt "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/"
+scp -r backend frontend .streamlit run_jetson.sh yolov8n.pt "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/"
 scp data/coco/000000463527.jpg "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/data/coco/"
 ssh -o ExitOnForwardFailure=yes -L 8510:127.0.0.1:8510 "jetson@$JETSON_IP"
 ```

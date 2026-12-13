@@ -3,3 +3,8 @@ __pycache__/
 *.pt
 data/
 .DS_Store
+
+# Local table history and exports
+/runtime/
+/table_history.csv
+/inspection.csv
