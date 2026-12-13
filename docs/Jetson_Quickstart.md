@@ -1,38 +1,36 @@
-# Run PlaceCheck with a USB webcam on the Jetson
-Hardware assumption: a USB webcam exposed as a Linux video capture device. A CSI ribbon camera may require a different capture pipeline.
+# Jetson setup for the live dashboard
 
-1. Connect power, the USB webcam, and the Mac-to-Jetson USB data cable. On the Mac run `ls /dev/cu.usbmodem*`. Open the listed device with `screen /dev/cu.usbmodem… 115200` (replace the full device name). Press Enter and log in as jetson.
-2. At the Jetson prompt run `ip -br addr`, `hostname -I` and `ls -l /dev/video*`. Use today's Wi-Fi or Ethernet address reachable from the Mac. If a video device is missing, reconnect the webcam before starting Docker. If available, `v4l2-ctl --list-devices` groups video nodes by camera. The class container expects /dev/video0 at startup.
-3. Open a second **Mac** terminal in the extracted project directory containing frontend, backend and yolov8n.pt. Replace the sample IP placeholder:
+Use the course container with host networking and the shared directory mapped from /home/jetson/Desktop/jetson_labs to /home/jetson_labs. Connect the USB webcam before starting Docker.
+
+## Mac terminal in the extracted placecheck folder
+Use the current Jetson IP. If needed, open the USB serial port with `screen /dev/cu.usbmodem… 115200`, log in and run `ip -br addr`. The address from the previous demo may have changed.
+
 ```bash
-JETSON_IP=YOUR_CURRENT_JETSON_IP
-nc -vz -G 3 "$JETSON_IP" 22
+JETSON_IP=YOUR_CURRENT_IP
 ssh "jetson@$JETSON_IP" 'mkdir -p ~/Desktop/jetson_labs/placecheck/data/coco'
-scp -r frontend backend .streamlit yolov8n.pt "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/"
+scp -r backend frontend run_jetson.sh yolov8n.pt "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/"
 scp data/coco/000000463527.jpg "jetson@$JETSON_IP:~/Desktop/jetson_labs/placecheck/data/coco/"
-ssh -o ExitOnForwardFailure=yes -L 8502:127.0.0.1:8501 "jetson@$JETSON_IP"
+ssh -o ExitOnForwardFailure=yes -L 8510:127.0.0.1:8510 "jetson@$JETSON_IP"
 ```
-If SSH is refused, check `sudo systemctl status ssh` on the Jetson serial console and start it with `sudo systemctl enable --now ssh` if needed. For a timeout, confirm the address and use a mutually reachable network. Visitor Wi-Fi may isolate devices. The USB bridge address 192.168.55.1 is an option only if the Mac can reach it.
-4. In the **Jetson SSH shell**, inspect the course container:
+
+## Jetson SSH terminal
+Stop any earlier PlaceCheck server that owns the camera or port. Check that /dev/video0 is present.
+
 ```bash
+ls -l /dev/video*
 docker start jetson_labs_dev
-docker inspect -f '{{.HostConfig.NetworkMode}}' jetson_labs_dev
-docker inspect -f '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}' jetson_labs_dev
 docker exec -it jetson_labs_dev /bin/bash
 ```
-The tunnel above assumes the course's host-network setup. For a bridged container, use an existing published port forwarding to container port 8501 and bind Streamlit to 0.0.0.0 inside that container. If no port is published, use the course host-network configuration.
-5. **Inside Docker**, activate the working environment and enter the project. Use the container destination shown for /home/jetson/Desktop/jetson_labs in step 4, followed by /placecheck.
+
+## Inside Docker
+Use the existing course environment with its installed PyTorch, OpenCV, Ultralytics and Streamlit. Preserve the NVIDIA builds.
+
 ```bash
 conda activate yolo_gpu
-cd /YOUR_CONTAINER_MOUNT/placecheck
-ls frontend/app.py yolov8n.pt
-ls -l /dev/video*
-python -c "import torch,cv2; from ultralytics import YOLO; print('CUDA available:', torch.cuda.is_available())"
-python -m streamlit version
+cd /home/jetson_labs/placecheck
+bash run_jetson.sh
 ```
-If Conda activation is unavailable, run `source "$(conda info --base)/etc/profile.d/conda.sh"` first. If Streamlit is absent or lacks the UI controls, install `python -m pip install 'streamlit>=1.45,<2'` in this environment. Preserve the course's NVIDIA PyTorch installation. If the host camera exists but no camera appears inside Docker, the course container must expose the correct video node. Close other camera applications before capturing.
-6. **Inside Docker**, start PlaceCheck. Use index 0 for /dev/video0 or the actual capture node's number. Keep this shell open.
-```bash
-PLACECHECK_CAMERA_INDEX=0 PYTHONPATH=. python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
-```
-7. On the **Mac**, open http://localhost:8502. Select Station USB camera → Take station photo. Inspect the preview, check the visibility box if appropriate, then click Check this setting. Expand Inspection details to see the actual inference device. A cuda device indicates GPU inference. Move an item, take another station photo, and repeat. Save inspection CSV for evidence. Jupyter is optional. Stop Streamlit with Ctrl+C.
+
+On the Mac open http://localhost:8510 and choose Live table monitor. Start monitoring and watch for settled counts. Stop the monitor before opening the single-photo USB preview. A blank camera may indicate a second browser session using the webcam or an incorrect device index. To switch to /dev/video1, restart with `PLACECHECK_CAMERA_INDEX=1 bash run_jetson.sh` if that node returns frames.
+
+For a demo, show the initial baseline, move one spoon, wait for a shift, remove it and wait for a removal. Return the spoon, then ask how many spoons moved in the last 10 minutes. Save the CSV. Report any missed events as observed.

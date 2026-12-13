@@ -14,6 +14,8 @@ from ultralytics import YOLO
 from backend.detector import detect
 from backend.rules import ACCEPTED, assess
 from backend.station import hardware_name
+from backend.monitor import Monitor
+from frontend.monitor_ui import render
 
 
 def conflicting_labels(boxes):
@@ -67,11 +69,28 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 st.sidebar.markdown('<div class="pc-brand"><span class="pc-mark" aria-hidden="true">✓</span>PlaceCheck</div>', unsafe_allow_html=True)
+@st.cache_resource
+def shared_monitor():
+    return Monitor()
+
+
+monitor = shared_monitor()
+mode = st.sidebar.selectbox("Workspace", ["Single inspection", "Live table monitor"])
+if mode == "Live table monitor":
+    camera = st.session_state.pop("preview_camera", None)
+    if camera is not None:
+        camera.release()
+    for key in ("preview_frame", "station_photo", "inspection", "camera_failed"):
+        st.session_state.pop(key, None)
+    render(monitor, os.getenv("PLACECHECK_CAMERA_INDEX"))
+    st.stop()
+if monitor.active():
+    st.sidebar.info("Live monitoring is running. Stop it in Live table monitor to use the USB camera here.")
 st.sidebar.caption("One cup, one fork, one spoon")
 st.markdown('<h1 class="pc-title">Station inspection</h1>', unsafe_allow_html=True)
 sources = ["Upload photo", "Browser camera", "Try an example"]
 camera_index = os.getenv("PLACECHECK_CAMERA_INDEX")
-if camera_index is not None:
+if camera_index is not None and not monitor.active():
     sources.insert(0, "Station USB camera")
 source = st.sidebar.radio("Choose your photo source", sources, horizontal=False,
                   help="Station USB camera uses the camera plugged into the server. Browser camera uses this device.")
