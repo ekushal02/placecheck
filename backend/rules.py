@@ -12,13 +12,13 @@ class Detection:
     box: tuple[int, int, int, int]
 
 
-def assess(detections, complete_view):
+def assess(detections, complete_view, *, accepted=ACCEPTED):
     counts = dict.fromkeys(TARGETS, 0)
     uncertain = []
     for detection in detections:
         if detection.label not in counts:
             continue
-        if detection.confidence >= ACCEPTED:
+        if detection.confidence >= accepted:
             counts[detection.label] += 1
         elif detection.confidence >= POSSIBLE:
             uncertain.append(f"{detection.label} ({detection.confidence:.0%})")

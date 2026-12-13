@@ -1,0 +1,41 @@
+{
+  "train": {
+    "images": 700,
+    "objects": {
+      "bowl": 594,
+      "cup": 700,
+      "knife": 334,
+      "spoon": 344,
+      "fork": 301,
+      "bottle": 695,
+      "wine glass": 361
+    },
+    "complete": 5
+  },
+  "val": {
+    "images": 150,
+    "objects": {
+      "fork": 65,
+      "spoon": 59,
+      "cup": 184,
+      "knife": 87,
+      "bowl": 109,
+      "bottle": 134,
+      "wine glass": 71
+    },
+    "complete": 2
+  },
+  "test": {
+    "images": 150,
+    "objects": {
+      "bottle": 138,
+      "wine glass": 57,
+      "cup": 139,
+      "fork": 51,
+      "knife": 83,
+      "bowl": 122,
+      "spoon": 67
+    },
+    "complete": 3
+  }
+}

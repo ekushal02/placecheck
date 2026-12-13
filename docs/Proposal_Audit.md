@@ -1,7 +1,7 @@
 # Approved proposal and delivery
 | Commitment | Evidence and status |
 |---|---|
-| One station, three classes, pretrained COCO YOLOv8n | Implemented in the detector and interface. No fine-tuning. |
+| One station, three classes, pretrained COCO YOLOv8n | The original baseline used pretrained weights. The optional PlaceCheck model now fine-tunes seven class outputs. |
 | Rule thresholds, three outcomes and uncertainty priority | Implemented and covered by rule tests. Review now gives its reason. |
 | Upload, visibility control, decision, counts, labeled boxes and retry | Implemented. Expand the score table to inspect disputed detections. |
 | 40 staged phone photos, varying lighting and arrangement, separate 10/30 split | Substituted 40 distinct COCO images at the user's request. The manifest records fixed annotated counts. The single-station field study remains outstanding. |

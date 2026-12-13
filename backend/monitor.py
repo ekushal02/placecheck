@@ -29,6 +29,7 @@ class Monitor:
             if self.active():
                 return
             self.station = station
+            self.weights = weights
             self.run_id = uuid.uuid4().hex
             self.error = ""
             self.snapshot = {}

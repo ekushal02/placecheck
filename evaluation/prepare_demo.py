@@ -15,4 +15,5 @@ if __name__ == "__main__":
             photo.verify()
         temporary.replace(image)
     YOLO("yolov8n.pt")
+    YOLO("yolov8s.pt")
     print("Example and model are ready.")

@@ -6,6 +6,26 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 
 [Original inspection video](docs/PlaceCheck_Demo.mp4) · [Original proposal](docs/PlaceCheck_Proposal.pdf) · [Baseline evaluation](evaluation/RESULTS.md) · [Jetson setup](docs/Jetson_Quickstart.md)
 
+## Try the fine-tuned checkpoint
+
+Use this extracted directory for the trained edition. The original repository may still contain the baseline version. The three included weights are available locally. The detector menu includes the original YOLOv8n, pretrained YOLOv8s and **PlaceCheck · fine-tuned**. In Single inspection leave **Detailed photo scan** off to use this menu. For live operation, choose the detector before starting the monitor. Stop the monitor to switch models.
+
+**Jetson from a Mac.** Connect the USB webcam and stop the earlier server. From this extracted folder, run the command below using your current Jetson IP. The helper copies the app to a separate placecheck_trained directory, opens an SSH tunnel, starts the course container and runs Streamlit inside yolo_gpu. Keep the terminal open and visit http://localhost:8510. This assumes the course environment, Docker mounts and dependencies already work. The physical Jetson still needs verification.
+
+```bash
+bash deploy_mac.sh 10.200.149.222
+```
+
+**Model study.** I fine-tuned seven YOLOv8s classification outputs across three detection scales using 700 training images. I selected the checkpoint on 150 validation images and evaluated it on 150 held-out images. Recall improved from 41.9% to 48.9% relative to pretrained YOLOv8s, while precision fell from 90.8% to 83.6%. These photos come from COCO train2017 and may overlap the original model pretraining. The app keeps the baseline as its default. [Read all three benchmarks](training/RESULTS.md) and [see the training procedure](training/METHOD.md).
+
+**Rehearsal.** Upload the same photo under each detector. Check the counts, labels and decision before making manual corrections. The package includes no private recordings. Runtime logs stay local. A clean rerun of the study requires the public COCO downloads described in the method.
+
+## Optional detailed photo scan
+
+Turn on **Detailed photo scan** in Single inspection, then check the photo again. The standard mode retains YOLOv8n at 640 pixels and a 60% count threshold. Detailed uses YOLOv8s at 960 pixels and 50%. Both use pretrained weights. Live mode is unchanged.
+
+On the original 30 test images the optional profile improved exact counts from 2 to 9 and correct decisions from 6 to 9. On 229 additional deficient scenes, exact counts rose from 23 to 49, but false Ready calls rose from 1 to 2. Treat the detailed result as a second opinion. See [comparison and limitations](evaluation/MODEL_COMPARISON.md).
+
 ## What the operator sees
 
 | Workspace | What to do | What you get |
@@ -15,7 +35,7 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 
 ### Single inspection decisions
 
-The default checklist expects one cup, one fork and one spoon. Both workspaces use pretrained YOLOv8n to find cups, forks, spoons, knives, bowls, wine glasses and bottles. An optional OpenCV routine estimates plates from round rims. It can mistake bowls and other circles for plates. A compatible local model with a plate class takes priority over rim estimates. Set `PLACECHECK_MODEL=/path/to/best.pt` to use your own trusted weights with matching class names. This project uses pretrained weights without fine-tuning.
+The default checklist expects one cup, one fork and one spoon. By default both workspaces use pretrained YOLOv8n to find cups, forks, spoons, knives, bowls, wine glasses and bottles. An optional OpenCV routine estimates plates from round rims. It can mistake bowls and other circles for plates. A compatible local model with a plate class takes priority over rim estimates. Set `PLACECHECK_MODEL=/path/to/best.pt` to use your own trusted weights with matching class names. For single inspections, Detailed photo scan overrides custom weights until you turn the toggle off. The optional PlaceCheck checkpoint fine-tunes the final class outputs of YOLOv8s.
 
 | Decision | Meaning | Next step |
 |---|---|---|
@@ -23,17 +43,17 @@ The default checklist expects one cup, one fork and one spoon. Both workspaces u
 | **Adjust** | A required count is too high or too low. | Check the named item before changing the setting. |
 | **Ready** | All required quantities match and no review condition applies. | Confirm the visible setting. |
 
-The app counts model scores of 60% or higher. It marks scores from 25% to below 60% in orange and ignores lower scores. Rim estimates use geometry and have no model confidence score.
+By default the app counts model scores of 60% or higher. It marks scores from 25% to below 60% in orange and ignores lower scores. Rim estimates use geometry and have no model confidence score.
 
 **Example with two bottles.** Select only bottle and fork under **Required items**. Set bottle to 2 under **Expected quantities & plates**. Confirm visibility and select **Check this setting**. Other tableware still appears separately. Use **Verify or correct labels** to reclassify or ignore a numbered box. Blue marks manual edits. **Inspection details** preserves the original predictions. Corrections apply only to this inspection.
 
 ## Run locally
 
-Use Python 3.11 and run the following from a Mac or Linux terminal. A fresh clone needs internet access to restore the sample image and model before the interface tests.
+Use Python 3.11 and run the following from a Mac or Linux terminal. This ZIP includes the model weights and sample image. Internet access is needed to install missing dependencies.
 
 ```bash
-git clone https://github.com/ekushal02/placecheck.git
-cd placecheck
+# Extract the trained ZIP first, then enter its folder.
+cd PlaceCheck_Trained
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

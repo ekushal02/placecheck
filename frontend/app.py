@@ -16,6 +16,7 @@ from backend.rules import ACCEPTED, TARGETS
 from backend.station import hardware_name
 from backend.monitor import Monitor
 from frontend.monitor_ui import render
+from frontend.models import select_model
 
 
 def conflicting_labels(boxes):
@@ -39,7 +40,7 @@ def load_model(weights):
     return YOLO(weights)
 
 
-def summarize(boxes, choices, targets, visible, supported):
+def summarize(boxes, choices, targets, visible, supported, cutoff):
     counts = dict.fromkeys(ITEMS, 0)
     pending = dict.fromkeys(ITEMS, 0)
     for box, choice in zip(boxes, choices):
@@ -47,15 +48,15 @@ def summarize(boxes, choices, targets, visible, supported):
             continue
         if choice in ITEMS:
             counts[choice] += 1
-        elif box.confidence >= ACCEPTED:
+        elif box.confidence >= cutoff:
             counts[box.label] += 1
         else:
             pending[box.label] += 1
     review, actions = [], []
     if not visible:
         review.append("Confirm the full setting is visible or retake the photo.")
-    if not any(counts.values()):
-        review.append("No items confirmed. Check the image and the labels.")
+    if not any(counts[k] for k in targets):
+        review.append("No required items confirmed. Check the image and the labels.")
     for name, goal in targets.items():
         diff = goal - counts[name]
         if name not in supported:
@@ -129,7 +130,16 @@ if mode == "Live table monitor":
     st.stop()
 if monitor.active():
     st.sidebar.info("Live monitoring is running. Stop it in Live table monitor to use the USB camera here.")
-weights = os.getenv("PLACECHECK_MODEL", "yolov8n.pt")
+
+detailed = st.sidebar.toggle("Detailed photo scan", key="detailed_photo",
+    help="Uses YOLOv8s at 960 pixels for this photo. Live monitoring keeps its own detector.")
+size, cutoff = 640, ACCEPTED
+if detailed:
+    weights, size, cutoff = "yolov8s.pt", 960, 0.50
+    st.sidebar.caption("Experimental · slower · verify possible false positives")
+else:
+    weights = select_model("photo_model")
+st.sidebar.caption(f"{Path(weights).stem} · {size} px · count at {cutoff:.0%} or higher")
 st.sidebar.caption("Scan all tableware · Choose what is required")
 required = st.sidebar.multiselect("Required items", ITEMS, default=list(TARGETS))
 with st.sidebar.expander("Expected quantities & plates"):
@@ -219,7 +229,7 @@ if photo is None:
 
 preview_slot = st.empty()
 visible = st.sidebar.checkbox("I can see the entire setting clearly.", key=photo_id, help="Leave unchecked if an item may be outside the frame.")
-key = (source, photo_id, visible, weights, plates)
+key = (source, photo_id, visible, weights, plates, size, cutoff)
 if st.session_state.get("inspection", {}).get("key") != key:
     st.session_state.pop("inspection", None)
 if not required:
@@ -230,13 +240,13 @@ if st.sidebar.button("Check this setting", type="primary"):
         with st.spinner("Checking the photo…"):
             model = load_model(weights)
             start = perf_counter()
-            boxes = tableware(model, photo, plates)
+            boxes = tableware(model, photo, plates, imgsz=size)
             elapsed = perf_counter() - start
             labels = set(model.names.values())
             estimated = plates and "plate" not in labels
             st.session_state.inspection = dict(key=key, boxes=boxes, token=uuid.uuid4().hex,
                 supported=labels | ({"plate"} if estimated else set()), estimated=estimated,
-                seconds=elapsed, device=str(model.predictor.device))
+                seconds=elapsed, device=str(getattr(model.predictor, "device", "unknown")))
     except Exception as exc:
         st.session_state.pop("inspection", None)
         st.error(f"Inspection failed. Check the model installation and retry. {exc}")
@@ -256,7 +266,7 @@ if result["boxes"]:
         for i, box in enumerate(result["boxes"], 1):
             choices.append(st.selectbox(f"#{i} · {box.label} · {score(box)}", ["Model", *ITEMS, "Ignore"],
                                         key=f"{result['token']}-{i}"))
-status, actions, counts, pending = summarize(result["boxes"], choices, targets, visible, result["supported"])
+status, actions, counts, pending = summarize(result["boxes"], choices, targets, visible, result["supported"], cutoff)
 if any(c != "Model" for c in choices):
     actions.append("Includes manual edits. See Inspection details for original predictions.")
 headline = actions[0]
@@ -297,14 +307,15 @@ with panel:
             st.warning(f"The {left} and {right} labels overlap in the photo. Check whether both boxes point to the same object before moving an item.")
         with st.expander("Inspection details"):
             st.table([{"Item": k.title(), "Expected": str(targets.get(k, "—")), "Counted": v, "Uncertain": pending[k]} for k,v in counts.items()])
+            st.write(f"Model: {Path(weights).name} · {size} px · count threshold: {cutoff:.0%}")
             st.write(f"Computer: {hardware_name()}")
             st.write(f"Inference device: {result['device']} · Detection time: {result['seconds']:.3f} s")
             if result["boxes"]:
                 st.dataframe([{"Box": i, "Original": b.label, "Confidence": score(b),
-                               "Decision": c if c != "Model" else ("Count" if b.confidence >= ACCEPTED else "Uncertain")}
+                               "Decision": c if c != "Model" else ("Count" if b.confidence >= cutoff else "Uncertain")}
                               for i,(b,c) in enumerate(zip(result["boxes"],choices),1)], hide_index=True)
             buffer = io.StringIO()
-            row = dict(status=status, **counts, targets=str(targets), uncertain=str(pending),
+            row = dict(model=Path(weights).name, pixels=size, cutoff=cutoff, status=status, **counts, targets=str(targets), uncertain=str(pending),
                        edits=str([(i,b.label,c) for i,(b,c) in enumerate(zip(result["boxes"],choices),1) if c!="Model"]),
                        plate_estimate=result["estimated"], complete_view=visible, device=result["device"],
                        seconds=round(result["seconds"],4), action=" ".join(actions))
@@ -326,7 +337,7 @@ with preview:
             font = ImageFont.load_default()
         for i,(box, choice) in enumerate(zip(result["boxes"], choices),1):
             manual = choice != "Model"
-            color = "#235dba" if manual else ("green" if box.confidence >= ACCEPTED else "orange")
+            color = "#235dba" if manual else ("green" if box.confidence >= cutoff else "orange")
             text = choice if manual else f"{box.label} {score(box)}"
             draw.rectangle(box.box, outline=color, width=4)
             draw.text(box.box[:2], f"#{i} {text}", fill="white", font=font,

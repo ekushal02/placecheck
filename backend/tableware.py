@@ -35,8 +35,8 @@ def rim_candidates(image):
         yield Detection("plate", 1.0, tuple(round(v / scale) for v in (left, top, left+w, top+h)))
 
 
-def tableware(model, image, plates=True):
-    result = model.predict(image, conf=0.25, verbose=False)[0]
+def tableware(model, image, plates=True, *, imgsz=640):
+    result = model.predict(image, imgsz=imgsz, conf=0.25, verbose=False)[0]
     boxes = []
     for box in result.boxes:
         name = result.names[int(box.cls.item())]

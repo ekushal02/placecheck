@@ -1,6 +1,7 @@
 import csv
 import io
-import os
+from pathlib import Path
+from frontend.models import select_model
 import time
 from datetime import datetime, timedelta
 
@@ -13,6 +14,10 @@ from backend.tableware import ITEMS
 def render(monitor, camera_index):
     st.markdown('<h1 class="pc-title">Live table monitor</h1>', unsafe_allow_html=True)
     running = monitor.active()
+    if running:
+        st.sidebar.caption(f"Active model · {Path(monitor.weights).stem}")
+    else:
+        weights = select_model("live_model")
     station = st.sidebar.text_input("Table name", "Table 1", disabled=running).strip()
     plates = st.sidebar.checkbox("Estimate plates from round rims", True, disabled=running)
     target = st.sidebar.multiselect("One of each required", ITEMS, ["cup","fork","spoon"])
@@ -22,7 +27,7 @@ def render(monitor, camera_index):
             monitor.stop()
             st.rerun()
     elif st.sidebar.button("Start monitoring", type="primary", disabled=not station or camera_index is None):
-        monitor.start(station, int(camera_index), plates, os.getenv("PLACECHECK_MODEL","yolov8n.pt"))
+        monitor.start(station, int(camera_index), plates, weights)
         st.rerun()
     st.sidebar.caption("Keep the camera fixed over one table. Stop monitoring before moving it.")
     if camera_index is None:
