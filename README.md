@@ -8,9 +8,9 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 
 ## Try the fine-tuned checkpoint
 
-Use this extracted directory for the trained edition. The original repository may still contain the baseline version. The three included weights are available locally. The detector menu includes the original YOLOv8n, pretrained YOLOv8s and **PlaceCheck · fine-tuned**. In Single inspection leave **Detailed photo scan** off to use this menu. For live operation, choose the detector before starting the monitor. Stop the monitor to switch models.
+For a fresh clone, follow [Run locally](#run-locally) first. Git excludes model binaries and the example photo. The setup commands download the example and pretrained models, then rebuild the fine-tuned detector from the saved classification weights. The detector menu includes the original YOLOv8n, pretrained YOLOv8s and **PlaceCheck · fine-tuned**. In Single inspection leave **Detailed photo scan** off to use this menu. For live operation, choose the detector before starting the monitor. Stop the monitor to switch models.
 
-**Jetson from a Mac.** Connect the USB webcam and stop the earlier server. From this extracted folder, run the command below using your current Jetson IP. The helper copies the app to a separate placecheck_trained directory, opens an SSH tunnel, starts the course container and runs Streamlit inside yolo_gpu. Keep the terminal open and visit http://localhost:8510. This assumes the course environment, Docker mounts and dependencies already work. The physical Jetson still needs verification.
+**Jetson from a Mac.** Connect the USB webcam and stop the earlier server. From the prepared project root, run the command below using your current Jetson IP. The helper copies the app to a separate placecheck_trained directory, opens an SSH tunnel, starts the course container and runs Streamlit inside yolo_gpu. Keep the terminal open and visit http://localhost:8510. This assumes the course environment, Docker mounts and dependencies already work. Replace the example IP with your current Jetson address. In **Inspection details**, check for `placecheck_s.pt` and the actual inference device before describing a GPU run.
 
 ```bash
 bash deploy_mac.sh 10.200.149.222
@@ -18,7 +18,7 @@ bash deploy_mac.sh 10.200.149.222
 
 **Model study.** I fine-tuned seven YOLOv8s classification outputs across three detection scales using 700 training images. I selected the checkpoint on 150 validation images and evaluated it on 150 held-out images. Recall improved from 41.9% to 48.9% relative to pretrained YOLOv8s, while precision fell from 90.8% to 83.6%. These photos come from COCO train2017 and may overlap the original model pretraining. The app keeps the baseline as its default. [Read all three benchmarks](training/RESULTS.md) and [see the training procedure](training/METHOD.md).
 
-**Rehearsal.** Upload the same photo under each detector. Check the counts, labels and decision before making manual corrections. The package includes no private recordings. Runtime logs stay local. A clean rerun of the study requires the public COCO downloads described in the method.
+**Rehearsal.** Upload the same photo under each detector. Check the counts, labels and decision before making manual corrections.  Runtime logs stay local. A clean rerun of the study requires the public COCO downloads described in the method.
 
 ## Optional detailed photo scan
 
@@ -49,24 +49,27 @@ By default the app counts model scores of 60% or higher. It marks scores from 25
 
 ## Run locally
 
-Use Python 3.11 and run the following from a Mac or Linux terminal. This ZIP includes the model weights and sample image. Internet access is needed to install missing dependencies.
+Use Python 3.11 and run the following from a Mac or Linux terminal. Start in a new directory. If you already have the repository, start in its root and skip the first two commands. The first setup needs internet access.
 
 ```bash
-# Extract the trained ZIP first, then enter its folder.
-cd PlaceCheck_Trained
+git clone https://github.com/ekushal02/placecheck.git
+cd placecheck
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python evaluation/prepare_demo.py
+python training/restore.py
 python -m unittest discover -s tests -v
 PYTHONPATH=. python -m streamlit run frontend/app.py
 ```
+
+`training/restore.py` verifies the pretrained YOLOv8s checksum and restores 2,709 classifier values. It preserves an existing `placecheck_s.pt`. All 355 state tensors matched the original checkpoint in a CPU verification run. File checksums can differ because Ultralytics saves new metadata. To repeat the training experiment, see [Method](training/METHOD.md).
 
 On a Mac, use upload or browser camera for single inspection. Live USB capture uses Linux V4L2. The Jetson launcher sets the camera index. The application stores event data in `runtime/events.sqlite3` locally and does not archive live video. No API keys are required.
 
 ## Run the Jetson demo
 
-After preparing the assets above, follow the connection guide to copy the application and weights to the Jetson. Use the existing course container with its NVIDIA PyTorch environment. The [connection guide](docs/Jetson_Quickstart.md) covers the Mac, SSH and Docker steps. In the container:
+After preparing the assets above, run `bash deploy_mac.sh YOUR_JETSON_IP` from the Mac. This starts the server in `placecheck_trained`. The following steps are for the alternative manual deployment only. Use the existing course container with its NVIDIA PyTorch environment. The [connection guide](docs/Jetson_Quickstart.md) covers the Mac, SSH and Docker steps. In the container:
 
 ```bash
 conda activate yolo_gpu
@@ -112,6 +115,7 @@ Run `PYTHONPATH=. python evaluation/run.py` to reproduce the original benchmark.
 - `backend/` contains the single-photo rules, live detection, tracking, camera worker and event store.
 - `frontend/` contains the Streamlit inspection desk and table dashboard.
 - `evaluation/` contains the benchmark, labels and asset preparation script.
+- `training/` contains the fine-tuning code, saved classifier values, split manifest and experiment results.
 - `tests/` contains automated checks. The original demo and proposal are in `docs/`.
 
 ## Original inspection example
