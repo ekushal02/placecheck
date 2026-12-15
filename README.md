@@ -6,6 +6,28 @@ PlaceCheck helps a trainee check one place setting and lets a supervisor review 
 
 [Original inspection video](docs/PlaceCheck_Demo.mp4) · [Original proposal](docs/PlaceCheck_Proposal.pdf) · [Baseline evaluation](evaluation/RESULTS.md) · [Jetson setup](docs/Jetson_Quickstart.md)
 
+## Inspection in action
+
+The original practice image shows one cup and one fork. The checklist expects a spoon as well, so the app asks the operator to check for one missing spoon.
+
+[![PlaceCheck marks a missing spoon as Adjust and shows the detected cup and fork](docs/screenshots/missing-spoon.png)](docs/PlaceCheck_Demo.mp4)
+
+[Watch the original inspection demo](docs/PlaceCheck_Demo.mp4) · [See an incorrect fork prediction](docs/screenshots/extra-fork-error.png) · [See a low-confidence cup](docs/screenshots/uncertain-cup.png)
+
+## What changed after fine-tuning?
+
+All three detectors processed the same 150 COCO train2017 photos. We held these out of fine-tuning, although the base models may have seen them during pretraining. “Fine-tuned S” is the PlaceCheck version of YOLOv8s.
+
+![Precision and recall for three detectors. YOLOv8s recall rose from 41.9% to 48.9% after tuning, while precision fell from 90.8% to 83.6%.](docs/plots/detector-comparison.svg)
+
+The checklist uses only cups, forks and spoons. It can ask for review when a low-confidence candidate appears alongside the correct counts. In 61 of the 82 photos with exact counts, the tuned model still returned **Review**.
+
+![On 150 test photos, the nano, small and fine-tuned models produced 61, 84 and 82 exact counts and 22, 32 and 35 correct decisions respectively.](docs/plots/checklist-results.svg)
+
+Only three photos met the full checklist. These results describe a photo benchmark. Live tracking needs its own timed test.
+
+[Model metrics](training/metrics.csv) · [Per-image predictions](training/per_image.csv) · [Study design](training/METHOD.md) · [All benchmarks](training/RESULTS.md)
+
 ## Try the fine-tuned checkpoint
 
 For a fresh clone, follow [Run locally](#run-locally) first. Git excludes model binaries and the example photo. The setup commands download the example and pretrained models, then rebuild the fine-tuned detector from the saved classification weights. The detector menu includes the original YOLOv8n, pretrained YOLOv8s and **PlaceCheck · fine-tuned**. In Single inspection leave **Detailed photo scan** off to use this menu. For live operation, choose the detector before starting the monitor. Stop the monitor to switch models.
@@ -117,9 +139,3 @@ Run `PYTHONPATH=. python evaluation/run.py` to reproduce the original benchmark.
 - `evaluation/` contains the benchmark, labels and asset preparation script.
 - `training/` contains the fine-tuning code, saved classifier values, split manifest and experiment results.
 - `tests/` contains automated checks. The original demo and proposal are in `docs/`.
-
-## Original inspection example
-
-This earlier interface shows a generated practice setting with a missing spoon.
-
-![Missing spoon in a generated practice setting](docs/screenshots/missing-spoon.png)
