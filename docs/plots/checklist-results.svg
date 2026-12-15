@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="462" viewBox="0 0 1120 462" role="img"><title>How often did the checklist agree with the labels?</title><rect width="1120" height="462" fill="#f8faf7"/>
+<text x="38" y="49" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" fill="#113d33" font-weight="700" text-anchor="start">How often did the checklist agree with the labels?</text>
+<text x="38" y="85" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="400" text-anchor="start">Cup, fork and spoon counts on the same 150 test photos</text>
+<text x="232" y="137" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="700" text-anchor="start">All three counts correct</text>
+<text x="38" y="192" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="700" text-anchor="start">YOLOv8n</text>
+<rect x="232" y="169" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="232" y="169" width="129.32" height="30" rx="3" fill="#577382"/>
+<text x="562" y="192" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">61</text>
+<text x="38" y="263" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="700" text-anchor="start">YOLOv8s</text>
+<rect x="232" y="240" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="232" y="240" width="178.08" height="30" rx="3" fill="#196a55"/>
+<text x="562" y="263" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">84</text>
+<text x="38" y="334" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="700" text-anchor="start">Fine-tuned S</text>
+<rect x="232" y="311" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="232" y="311" width="173.84" height="30" rx="3" fill="#b74a24"/>
+<text x="562" y="334" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">82</text>
+<text x="232" y="380" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" fill="#113d33" font-weight="400" text-anchor="start">0</text>
+<text x="550" y="380" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" fill="#113d33" font-weight="400" text-anchor="end">150</text>
+<text x="670" y="137" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" fill="#113d33" font-weight="700" text-anchor="start">Correct decision</text>
+<rect x="670" y="169" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="670" y="169" width="46.64" height="30" rx="3" fill="#577382"/>
+<text x="1000" y="192" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">22</text>
+<rect x="670" y="240" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="670" y="240" width="67.84" height="30" rx="3" fill="#196a55"/>
+<text x="1000" y="263" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">32</text>
+<rect x="670" y="311" width="318" height="30" rx="3" fill="#dfe9e3"/>
+<rect x="670" y="311" width="74.2" height="30" rx="3" fill="#b74a24"/>
+<text x="1000" y="334" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="700" text-anchor="start">35</text>
+<text x="670" y="380" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" fill="#113d33" font-weight="400" text-anchor="start">0</text>
+<text x="988" y="380" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" fill="#113d33" font-weight="400" text-anchor="end">150</text>
+<text x="38" y="431" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" fill="#113d33" font-weight="400" text-anchor="start">Review counted as a missed decision. Only 3 of the 150 settings were complete.</text>
+</svg>
