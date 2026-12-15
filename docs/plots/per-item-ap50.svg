@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 532" width="1120" height="532"><title>The tuned model scored highest on bowls and cups</title><rect width="1120" height="532" fill="#f8faf7"/>
+<text x="38" y="52" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#113d33">The tuned model scored highest on bowls and cups</text>
+<text x="38" y="90" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#415b55">AP50 by category on the 150-photo test split. Higher scores indicate better detection.</text>
+<path d="M200 143 L200 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="200" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">0%</text>
+<path d="M360 143 L360 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="360" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">20%</text>
+<path d="M520 143 L520 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="520" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">40%</text>
+<path d="M680 143 L680 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="680" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">60%</text>
+<path d="M840 143 L840 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="840" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">80%</text>
+<path d="M1000 143 L1000 477" stroke="#dfe9e3" stroke-width="2"/>
+<text x="1000" y="134" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">100%</text>
+<text x="39" y="175" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Bowl</text>
+<path d="M200 168 L857.4647330935444 168" stroke="#126955" stroke-width="22"/>
+<text x="872.4647330935444" y="175" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">82.2%</text>
+<text x="39" y="222" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Cup</text>
+<path d="M200 215 L816.9963844941267 215" stroke="#126955" stroke-width="22"/>
+<text x="831.9963844941267" y="222" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">77.1%</text>
+<text x="39" y="269" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Wine glass</text>
+<path d="M200 262 L713.2088487651539 262" stroke="#126955" stroke-width="22"/>
+<text x="728.2088487651539" y="269" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">64.2%</text>
+<text x="39" y="316" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Knife</text>
+<path d="M200 309 L674.2240324922047 309" stroke="#126955" stroke-width="22"/>
+<text x="689.2240324922047" y="316" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">59.3%</text>
+<text x="39" y="363" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Bottle</text>
+<path d="M200 356 L660.4341817362175 356" stroke="#126955" stroke-width="22"/>
+<text x="675.4341817362175" y="363" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">57.6%</text>
+<text x="39" y="410" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Fork</text>
+<path d="M200 403 L616.2088895784464 403" stroke="#126955" stroke-width="22"/>
+<text x="631.2088895784464" y="410" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">52.0%</text>
+<text x="39" y="457" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Spoon</text>
+<path d="M200 450 L606.2906390417859 450" stroke="#126955" stroke-width="22"/>
+<text x="621.2906390417859" y="457" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#113d33">50.8%</text>
+<text x="39" y="509" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#415b55">The plate estimate uses rim geometry and has no AP50 score in this study.</text>
+</svg>

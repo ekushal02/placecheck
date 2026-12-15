@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 418" width="1120" height="418"><title>Correct counts can still lead to review</title><rect width="1120" height="418" fill="#f8faf7"/>
+<text x="38" y="52" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#113d33">Correct counts can still lead to review</text>
+<text x="38" y="90" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#415b55">Fine-tuned YOLOv8s on 150 photos. Each bar shows how the app handled one group.</text>
+<circle cx="50" cy="140" r="9" fill="#9e421e"/>
+<text x="71" y="147" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Review (113)</text>
+<circle cx="302" cy="140" r="9" fill="#335497"/>
+<text x="323" y="147" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Adjust (36)</text>
+<circle cx="554" cy="140" r="9" fill="#126955"/>
+<text x="575" y="147" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">Ready (1)</text>
+<text x="39" y="219" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#113d33">All counts correct</text>
+<path d="M270 211 L819 211" stroke="#9e421e" stroke-width="51"/>
+<text x="544.5" y="219" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="white">61</text>
+<path d="M819 211 L999 211" stroke="#335497" stroke-width="51"/>
+<text x="909.0" y="219" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="white">20</text>
+<path d="M999 211 L1008 211" stroke="#126955" stroke-width="51"/>
+<text x="1017" y="218" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#113d33">1</text>
+<text x="39" y="304" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#113d33">Count error</text>
+<path d="M270 296 L738 296" stroke="#9e421e" stroke-width="51"/>
+<text x="504.0" y="304" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="white">52</text>
+<path d="M738 296 L882 296" stroke="#335497" stroke-width="51"/>
+<text x="810.0" y="304" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="white">16</text>
+<text x="39" y="375" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#113d33">61 of the 82 photos with exact cup, fork and spoon counts went to review.</text>
+</svg>

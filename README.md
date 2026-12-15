@@ -1,73 +1,107 @@
 # PlaceCheck
-**Dining-station inspection and live tableware monitoring on NVIDIA Jetson**  
+
+**Dining-table inspection and live monitoring on NVIDIA Jetson**
+
 Kushal Erramilli · University of Maryland, Baltimore County
 
-PlaceCheck helps a trainee check one place setting and lets a supervisor review how items at that table changed during service. The Jetson runs the detector on a USB webcam feed. A browser on the Mac displays the result and the searchable event log.
+PlaceCheck compares a photo of a dining station with a checklist and tells staff what to check before seating a guest. A second mode watches one table and records when items appear, disappear or move.
 
-[Original inspection video](docs/PlaceCheck_Demo.mp4) · [Original proposal](docs/PlaceCheck_Proposal.pdf) · [Baseline evaluation](evaluation/RESULTS.md) · [Jetson setup](docs/Jetson_Quickstart.md)
+[Watch the original demo](docs/PlaceCheck_Demo.mp4) · [Run locally](#run-locally) · [Jetson setup](#run-the-jetson-demo) · [Model results](#model-results) · [Proposal](docs/PlaceCheck_Proposal.pdf)
 
-## Inspection in action
+## A six-object camera test
 
-The original practice image shows one cup and one fork. The checklist expects a spoon as well, so the app asks the operator to check for one missing spoon.
+![Jetson USB camera inspection showing a plate, bowl, bottle, fork and two spoons beside the checklist](docs/screenshots/station-test.jpg)
 
-[![PlaceCheck marks a missing spoon as Adjust and shows the detected cup and fork](docs/screenshots/missing-spoon.png)](docs/PlaceCheck_Demo.mp4)
+The table held a plate, a bowl, a bottle, a fork and two spoons. The checklist also required a cup. The app correctly flagged the absent cup, but it missed several objects that were on the table.
 
-[Watch the original inspection demo](docs/PlaceCheck_Demo.mp4) · [See an incorrect fork prediction](docs/screenshots/extra-fork-error.png) · [See a low-confidence cup](docs/screenshots/uncertain-cup.png)
+| What the camera saw | What PlaceCheck did |
+|---|---|
+| Fork at 92% confidence | Counted one fork and flagged additional uncertain candidates. |
+| Bowl at 52% confidence | Asked for verification because the score fell below 60%. |
+| Two spoons with conflicting labels | Counted neither spoon and flagged the predictions for review. |
+| Plate and bottle | Reported shortages even though both were visible. |
 
-## What changed after fine-tuning?
+This run used the default YOLOv8n detector at 640 pixels on the Jetson GPU (`cuda:0`). It illustrates why an operator should verify the photo before acting on a shortage.
 
-All three detectors processed the same 150 COCO train2017 photos. We held these out of fine-tuning, although the base models may have seen them during pretraining. “Fine-tuned S” is the PlaceCheck version of YOLOv8s.
+## How the checklist works
 
-![Precision and recall for three detectors. YOLOv8s recall rose from 41.9% to 48.9% after tuning, while precision fell from 90.8% to 83.6%.](docs/plots/detector-comparison.svg)
+By default, the checklist expects one cup, one fork and one spoon. The detector recognizes those items plus bottles, bowls, wine glasses and knives. OpenCV can estimate plates from round rims, which can also pick up bowls and other circular objects.
 
-The checklist uses only cups, forks and spoons. It can ask for review when a low-confidence candidate appears alongside the correct counts. In 61 of the 82 photos with exact counts, the tuned model still returned **Review**.
+| Decision | When it appears | Operator action |
+|---|---|---|
+| **Ready** | All required quantities match and no review condition applies. | Confirm the setting. |
+| **Adjust** | A required count is too high or too low and the view passes the review checks. | Check the named item. |
+| **Review** | The view is incomplete, no required item was confirmed, or a required class is unavailable or uncertain. | Verify labels or retake the photo. Review takes priority. |
 
-![On 150 test photos, the nano, small and fine-tuned models produced 61, 84 and 82 exact counts and 22, 32 and 35 correct decisions respectively.](docs/plots/checklist-results.svg)
+Green boxes count toward the checklist at 60% confidence or above. Orange boxes mark candidates from 25% to below 60%. **Verify or correct labels** lets staff relabel or ignore a box. Blue marks a manual edit. **Inspection details** keeps the original predictions for comparison.
 
-Only three photos met the full checklist. These results describe a photo benchmark. Live tracking needs its own timed test.
+### Three examples from the original interface
 
-[Model metrics](training/metrics.csv) · [Per-image predictions](training/per_image.csv) · [Study design](training/METHOD.md) · [All benchmarks](training/RESULTS.md)
+| Missing spoon | Uncertain cup | Incorrect fork label |
+|---|---|---|
+| [![Cup and fork with a missing spoon](docs/screenshots/missing-spoon.png)](docs/screenshots/missing-spoon.png) | [![Visible cup below the counting threshold](docs/screenshots/uncertain-cup.png)](docs/screenshots/uncertain-cup.png) | [![A spoon mistaken for an extra fork](docs/screenshots/extra-fork-error.png)](docs/screenshots/extra-fork-error.png) |
+| The checklist catches a missing item in a generated practice photo. | A visible cup can still need review. | A wrong label can produce an incorrect recommendation. |
 
-## Try the fine-tuned checkpoint
+## Live table history
 
-For a fresh clone, follow [Run locally](#run-locally) first. Git excludes model binaries and the example photo. The setup commands download the example and pretrained models, then rebuild the fine-tuned detector from the saved classification weights. The detector menu includes the original YOLOv8n, pretrained YOLOv8s and **PlaceCheck · fine-tuned**. In Single inspection leave **Detailed photo scan** off to use this menu. For live operation, choose the detector before starting the monitor. Stop the monitor to switch models.
+![The Table 1 dashboard with date filters, a question field and time-stamped events](docs/screenshots/table-history.jpg)
 
-**Jetson from a Mac.** Connect the USB webcam and stop the earlier server. From the prepared project root, run the command below using your current Jetson IP. The helper copies the app to a separate placecheck_trained directory, opens an SSH tunnel, starts the course container and runs Streamlit inside yolo_gpu. Keep the terminal open and visit http://localhost:8510. This assumes the course environment, Docker mounts and dependencies already work. Replace the example IP with your current Jetson address. In **Inspection details**, check for `placecheck_s.pt` and the actual inference device before describing a GPU run.
+In this earlier Table 1 session, a bottle shifted at **9:56:52 pm** and the count stayed at two. Ten seconds later the monitor logged a removal and the count fell to one. The event log distinguishes movement from a change in quantity. Only staff can confirm actual use.
 
-```bash
-bash deploy_mac.sh 10.200.149.222
-```
+The question box uses local rules to search SQLite. Try *How many bottles moved in the last 10 minutes?* or *Show fork history*. Export the CSV to check individual timestamps. [How events are recorded](#how-to-interpret-events)
 
-**Model study.** I fine-tuned seven YOLOv8s classification outputs across three detection scales using 700 training images. I selected the checkpoint on 150 validation images and evaluated it on 150 held-out images. Recall improved from 41.9% to 48.9% relative to pretrained YOLOv8s, while precision fell from 90.8% to 83.6%. These photos come from COCO train2017 and may overlap the original model pretraining. The app keeps the baseline as its default. [Read all three benchmarks](training/RESULTS.md) and [see the training procedure](training/METHOD.md).
+## Model results
 
-**Rehearsal.** Upload the same photo under each detector. Check the counts, labels and decision before making manual corrections.  Runtime logs stay local. A clean rerun of the study requires the public COCO downloads described in the method.
+The study used 1,000 COCO train2017 photos. I used 700 for training, 150 for validation and 150 for testing. The test images stayed out of fine-tuning, though the pretrained detectors may have seen them before. Only **3 of the 150** test photos contained exactly one cup, one fork and one spoon.
 
-## Optional detailed photo scan
+### Which checkpoint did I select?
 
-Turn on **Detailed photo scan** in Single inspection, then check the photo again. The standard mode retains YOLOv8n at 640 pixels and a 60% count threshold. Detailed uses YOLOv8s at 960 pixels and 50%. Both use pretrained weights. Live mode is unchanged.
+I froze the layers that locate objects and updated 2,709 classifier values across seven labels and three detection scales. Epoch 3 had the highest validation mAP50 among the ten training epochs and met the 80% precision requirement. Training loss continued to fall after that point.
+
+![Training loss and validation mAP50 over ten epochs. Validation peaked at 64.65% in epoch three.](docs/plots/training-progress.svg)
+
+[Epoch log](training/epochs.csv) · [Training method](training/METHOD.md) · [Split counts](training/data_summary.json)
+
+### How did the detectors compare?
+
+At the same 60% confidence threshold, fine-tuning YOLOv8s improved recall from **41.9% to 48.9%** and lowered precision from **90.8% to 83.6%**. The model found more labeled objects and produced more false positives. The plots label this checkpoint “Fine-tuned S”.
+
+![Precision and recall for YOLOv8n, YOLOv8s and fine-tuned YOLOv8s](docs/plots/detector-comparison.svg)
+
+### Which items were hardest?
+
+Spoons and forks scored lowest. AP50 summarizes precision and recall across confidence thresholds, requiring at least 50% overlap between predicted and annotated boxes. The tuned model averaged **63.3% mAP50** across seven classes. Plate estimates use a separate geometric method.
+
+![Tuned model AP50 ranged from 50.8% for spoons to 82.2% for bowls](docs/plots/per-item-ap50.svg)
+
+### Did the checklist improve?
+
+On the three-item checklist, the tuned detector produced **35 correct decisions out of 150**, up from 32 for pretrained YOLOv8s. Exact matches for all three quantities fell from 84 to 82. The benchmark expected Ready or Adjust, so it scored Review as a missed decision.
+
+![Correct decisions and exact counts for all three detectors on the same 150 photos](docs/plots/checklist-results.svg)
+
+### Why did the app ask for review so often?
+
+An uncertain extra candidate can trigger review even when the confirmed counts are correct. Of the 82 photos with exact counts, 61 still went to review. The tuned model approved only one of the three complete settings.
+
+![Of 150 photos, 113 received Review, 36 received Adjust and one received Ready](docs/plots/review-outcomes.svg)
+
+[Model metrics](training/metrics.csv) · [Per-image predictions](training/per_image.csv) · [All benchmarks](training/RESULTS.md)
+
+## Detector options
+
+In **Single inspection**, leave **Detailed photo scan** off to select a detector. In **Live table monitor**, choose the detector before starting the session and stop monitoring before switching.
+
+| Option | Image size | Count threshold | Use |
+|---|---:|---:|---|
+| Default YOLOv8n | 640 px | 60% | Original baseline and the Jetson screenshot above |
+| Pretrained YOLOv8s | 640 px | 60% | Larger reference model |
+| PlaceCheck fine-tuned | 640 px | 60% | Compare the updated classifier with pretrained YOLOv8s |
+| Detailed photo scan | 960 px | 50% | Second inspection with pretrained YOLOv8s, photos only |
+
+Set `PLACECHECK_MODEL=/path/to/best.pt` for trusted custom weights with compatible class names. A model with a plate class takes priority over rim estimation. Detailed scan overrides custom weights for that photo.
 
 On the original 30 test images the optional profile improved exact counts from 2 to 9 and correct decisions from 6 to 9. On 229 additional deficient scenes, exact counts rose from 23 to 49, but false Ready calls rose from 1 to 2. Treat the detailed result as a second opinion. See [comparison and limitations](evaluation/MODEL_COMPARISON.md).
-
-## What the operator sees
-
-| Workspace | What to do | What you get |
-|---|---|---|
-| **Single inspection** | Upload a JPG or PNG, use a browser or Jetson camera, or try the example. Select required items and quantities. | A decision, an annotated photo, confidence scores and a downloadable inspection CSV. |
-| **Live table monitor** | Aim a fixed USB webcam at one table. Name the table and select the items that should appear once each. | Stable counts, a time-stamped history of changes, questions about the table and a CSV export. |
-
-### Single inspection decisions
-
-The default checklist expects one cup, one fork and one spoon. By default both workspaces use pretrained YOLOv8n to find cups, forks, spoons, knives, bowls, wine glasses and bottles. An optional OpenCV routine estimates plates from round rims. It can mistake bowls and other circles for plates. A compatible local model with a plate class takes priority over rim estimates. Set `PLACECHECK_MODEL=/path/to/best.pt` to use your own trusted weights with matching class names. For single inspections, Detailed photo scan overrides custom weights until you turn the toggle off. The optional PlaceCheck checkpoint fine-tunes the final class outputs of YOLOv8s.
-
-| Decision | Meaning | Next step |
-|---|---|---|
-| **Review** | The view is incomplete, a required class is unavailable or uncertain, or the app counted no items. | Check the labels or retake the photo. This decision takes priority. |
-| **Adjust** | A required count is too high or too low. | Check the named item before changing the setting. |
-| **Ready** | All required quantities match and no review condition applies. | Confirm the visible setting. |
-
-By default the app counts model scores of 60% or higher. It marks scores from 25% to below 60% in orange and ignores lower scores. Rim estimates use geometry and have no model confidence score.
-
-**Example with two bottles.** Select only bottle and fork under **Required items**. Set bottle to 2 under **Expected quantities & plates**. Confirm visibility and select **Check this setting**. Other tableware still appears separately. Use **Verify or correct labels** to reclassify or ignore a numbered box. Blue marks manual edits. **Inspection details** preserves the original predictions. Corrections apply only to this inspection.
 
 ## Run locally
 
@@ -91,13 +125,13 @@ On a Mac, use upload or browser camera for single inspection. Live USB capture u
 
 ## Run the Jetson demo
 
-After preparing the assets above, run `bash deploy_mac.sh YOUR_JETSON_IP` from the Mac. This starts the server in `placecheck_trained`. The following steps are for the alternative manual deployment only. Use the existing course container with its NVIDIA PyTorch environment. The [connection guide](docs/Jetson_Quickstart.md) covers the Mac, SSH and Docker steps. In the container:
+Connect the USB camera and stop any previous PlaceCheck server. After the local setup above, run this command on the Mac from the project root. Replace `YOUR_JETSON_IP` with the current address.
 
 ```bash
-conda activate yolo_gpu
-cd /home/jetson_labs/placecheck
-bash run_jetson.sh
+bash deploy_mac.sh YOUR_JETSON_IP
 ```
+
+The helper copies the prepared project to `placecheck_trained`, opens an SSH tunnel and starts Streamlit in the course container. Keep the terminal open. The container needs the USB device mounts and the `yolo_gpu` environment. See the [manual deployment guide](docs/Jetson_Quickstart.md) for the alternative setup in `placecheck`.
 
 Open http://localhost:8510 on the Mac through the SSH tunnel. The launcher sets camera 0, Eastern time and the Python Protobuf implementation. To change the camera, run `PLACECHECK_CAMERA_INDEX=2 bash run_jetson.sh`. The dashboard reports the actual inference device. A device such as `cuda:0` indicates GPU inference.
 
@@ -115,7 +149,7 @@ For example, a spoon added at 5 am, removed at 6 am and added at 7 am produces t
 
 The question box is a local, rule-based interface over AI detections and SQLite. It recognizes item names, current counts, movements, use and timestamps. Current counts refer to the active stream. Historical answers use the selected interval. Timeline answers show up to eight recent changes. Use the CSV for full detail. The screen refreshes live counts automatically. Press **Ask / refresh history** to update the historical snapshot. Periods without observations provide no evidence of activity.
 
-## Evaluation and limits
+## Original benchmark and limitations
 
 The [proposal comparison](docs/Proposal_Audit.md) records the original targets and outstanding field tests. The original evaluation used 40 COCO 2017 validation images, split into 10 development and 30 held-out scenes. This replaced the proposed phone-photo study. The visibility flag was true throughout. Images included shared dining tables and cropped food scenes.
 

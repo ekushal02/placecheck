@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 472" width="1120" height="472"><title>Training loss fell, but validation scores fluctuated</title><rect width="1120" height="472" fill="#f8faf7"/>
+<text x="38" y="52" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#113d33">Training loss fell, but validation scores fluctuated</text>
+<text x="38" y="90" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#415b55">Ten training epochs on 700 photos. The validation split contains 150 separate photos.</text>
+<text x="119" y="144" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#113d33">Training loss</text>
+<path d="M119 189 L524 189" stroke="#dfe9e3" stroke-width="2"/>
+<text x="108" y="195" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">0.0280</text>
+<path d="M119 237 L524 237" stroke="#dfe9e3" stroke-width="2"/>
+<text x="108" y="243" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">0.0272</text>
+<path d="M119 285 L524 285" stroke="#dfe9e3" stroke-width="2"/>
+<text x="108" y="291" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">0.0265</text>
+<path d="M119 333 L524 333" stroke="#dfe9e3" stroke-width="2"/>
+<text x="108" y="339" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">0.0258</text>
+<path d="M119 381 L524 381" stroke="#dfe9e3" stroke-width="2"/>
+<text x="108" y="387" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">0.0250</text>
+<circle cx="119" cy="204.83" r="5" fill="#126955"/>
+<text x="119" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">1</text>
+<path d="M119 204.83 L164 232.49" stroke="#126955" stroke-width="4"/>
+<circle cx="164" cy="232.49" r="5" fill="#126955"/>
+<text x="164" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">2</text>
+<path d="M164 232.49 L209 252.53" stroke="#126955" stroke-width="4"/>
+<circle cx="209" cy="252.53" r="5" fill="#126955"/>
+<text x="209" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">3</text>
+<path d="M209 252.53 L254 271.19" stroke="#126955" stroke-width="4"/>
+<circle cx="254" cy="271.19" r="5" fill="#126955"/>
+<text x="254" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">4</text>
+<path d="M254 271.19 L299 288.01" stroke="#126955" stroke-width="4"/>
+<circle cx="299" cy="288.01" r="5" fill="#126955"/>
+<text x="299" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">5</text>
+<path d="M299 288.01 L344 304.51" stroke="#126955" stroke-width="4"/>
+<circle cx="344" cy="304.51" r="5" fill="#126955"/>
+<text x="344" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">6</text>
+<path d="M344 304.51 L389 319.31" stroke="#126955" stroke-width="4"/>
+<circle cx="389" cy="319.31" r="5" fill="#126955"/>
+<text x="389" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">7</text>
+<path d="M389 319.31 L434 333.37" stroke="#126955" stroke-width="4"/>
+<circle cx="434" cy="333.37" r="5" fill="#126955"/>
+<text x="434" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">8</text>
+<path d="M434 333.37 L479 346.35" stroke="#126955" stroke-width="4"/>
+<circle cx="479" cy="346.35" r="5" fill="#126955"/>
+<text x="479" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">9</text>
+<path d="M479 346.35 L524 358.25" stroke="#126955" stroke-width="4"/>
+<circle cx="524" cy="358.25" r="5" fill="#126955"/>
+<text x="524" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">10</text>
+<text x="669" y="144" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#113d33">Validation mAP50</text>
+<path d="M669 189 L1074 189" stroke="#dfe9e3" stroke-width="2"/>
+<text x="658" y="195" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">64.8%</text>
+<path d="M669 237 L1074 237" stroke="#dfe9e3" stroke-width="2"/>
+<text x="658" y="243" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">64.6%</text>
+<path d="M669 285 L1074 285" stroke="#dfe9e3" stroke-width="2"/>
+<text x="658" y="291" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">64.4%</text>
+<path d="M669 333 L1074 333" stroke="#dfe9e3" stroke-width="2"/>
+<text x="658" y="339" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">64.2%</text>
+<path d="M669 381 L1074 381" stroke="#dfe9e3" stroke-width="2"/>
+<text x="658" y="387" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#415b55">64.0%</text>
+<circle cx="669" cy="339.97" r="5" fill="#126955"/>
+<text x="669" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">1</text>
+<path d="M669 339.97 L714 301.85" stroke="#126955" stroke-width="4"/>
+<circle cx="714" cy="301.85" r="5" fill="#126955"/>
+<text x="714" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">2</text>
+<path d="M714 301.85 L759 224.41" stroke="#126955" stroke-width="4"/>
+<circle cx="759" cy="224.41" r="8" fill="#b74721"/>
+<text x="759" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">3</text>
+<text x="772" y="215.41" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#b74721">Epoch 3</text>
+<path d="M759 224.41 L804 334.7" stroke="#126955" stroke-width="4"/>
+<circle cx="804" cy="334.7" r="5" fill="#126955"/>
+<text x="804" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">4</text>
+<path d="M804 334.7 L849 308.0" stroke="#126955" stroke-width="4"/>
+<circle cx="849" cy="308.0" r="5" fill="#126955"/>
+<text x="849" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">5</text>
+<path d="M849 308.0 L894 353.54" stroke="#126955" stroke-width="4"/>
+<circle cx="894" cy="353.54" r="5" fill="#126955"/>
+<text x="894" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">6</text>
+<path d="M894 353.54 L939 291.25" stroke="#126955" stroke-width="4"/>
+<circle cx="939" cy="291.25" r="5" fill="#126955"/>
+<text x="939" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">7</text>
+<path d="M939 291.25 L984 309.8" stroke="#126955" stroke-width="4"/>
+<circle cx="984" cy="309.8" r="5" fill="#126955"/>
+<text x="984" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">8</text>
+<path d="M984 309.8 L1029 265.7" stroke="#126955" stroke-width="4"/>
+<circle cx="1029" cy="265.7" r="5" fill="#126955"/>
+<text x="1029" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">9</text>
+<path d="M1029 265.7 L1074 300.32" stroke="#126955" stroke-width="4"/>
+<circle cx="1074" cy="300.32" r="5" fill="#126955"/>
+<text x="1074" y="409" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#415b55">10</text>
+<text x="39" y="451" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#415b55">Horizontal axis shows the epoch. The validation plot uses a narrow scale to show small differences.</text>
+</svg>
